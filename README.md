@@ -229,10 +229,11 @@ La primera sección es una **escena a pantalla completa**, sin textos ni marcos:
   medio ciclo de ~6 s); el reflejo del entablado la acompaña. Al cambiar de pieza
   se levanta una **bocanada de humo negro grande** que se acumula bajo la tarjeta y
   se abre hacia los lados (`_emitSmoke()`: 28 sprites oscuros que crecen hasta ~1,7
-  unidades y se desvanecen en ~2 s) y, encima, **la tarjeta se quema**: llamas por los
-  bordes y sobre la cara (`_emitFire()`, 44 sprites aditivos que suben y se consumen en
-  ~1 s) más un **fogonazo de luz cálida** (`fireLight`) que tiñe el entablado de rojo.
-  El fuego se apaga solo; el humo termina de disiparse después.
+  unidades y se desvanecen en ~2 s) y, encima, **la tarjeta se quema**: 14 **llamas de
+  vela** repartidas por la base, los costados, la cara y el borde superior
+  (`_emitFire()` + `flameTexture()`), que titilan, se encienden y se consumen en
+  2–3 s cada una, más un **fogonazo de luz cálida** (`fireLight`) que tiñe el
+  entablado de rojo. El fuego se apaga solo; el humo termina de disiparse después.
   Cuando se modele esa colección en Blender, el GLB pasa a mandar automáticamente.
 - Para mostrar un GLB real, añade `glb: "https://…/pieza.glb"` al modelo en
   `js/catalog.js`; el visor lo cargará y reemplazará la foto.

@@ -684,25 +684,51 @@ function roundedRectShape(width, height, radius) {
   return shape;
 }
 
-/* Llama de la transición: núcleo blanco que se apaga hacia naranja. */
-function fireTexture() {
-  if (fireTexture.cache) return fireTexture.cache;
-  const size = 128;
+/* Llama de vela para la transición: cuerpo alargado con corazón brillante. */
+function flameTexture() {
+  if (flameTexture.cache) return flameTexture.cache;
+
+  const width = 128;
+  const height = 256;
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
+  canvas.width = width;
+  canvas.height = height;
   const ctx = canvas.getContext("2d");
-  const radius = size / 2;
-  const gradient = ctx.createRadialGradient(radius, radius, 0, radius, radius, radius);
-  gradient.addColorStop(0, "rgba(255, 255, 245, 1)");
-  gradient.addColorStop(0.25, "rgba(255, 226, 150, 0.95)");
-  gradient.addColorStop(0.55, "rgba(255, 148, 40, 0.55)");
-  gradient.addColorStop(1, "rgba(255, 90, 10, 0)");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, size, size);
+
+  // Halo cálido alrededor de la llama.
+  const halo = ctx.createRadialGradient(width / 2, height * 0.7, 4, width / 2, height * 0.7, width * 0.66);
+  halo.addColorStop(0, "rgba(255, 168, 58, 0.5)");
+  halo.addColorStop(0.55, "rgba(255, 118, 26, 0.16)");
+  halo.addColorStop(1, "rgba(255, 90, 20, 0)");
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, width, height);
+
+  // Cuerpo: gota de vela (punta arriba, base redonda abajo).
+  const body = new Path2D();
+  body.moveTo(width / 2, height * 0.04);
+  body.bezierCurveTo(width * 0.84, height * 0.38, width * 0.82, height * 0.84, width / 2, height * 0.95);
+  body.bezierCurveTo(width * 0.18, height * 0.84, width * 0.16, height * 0.38, width / 2, height * 0.04);
+  const bodyGradient = ctx.createLinearGradient(0, height * 0.04, 0, height);
+  bodyGradient.addColorStop(0, "rgba(255, 196, 80, 0)");
+  bodyGradient.addColorStop(0.22, "rgba(255, 172, 46, 0.72)");
+  bodyGradient.addColorStop(0.58, "rgba(255, 216, 118, 0.92)");
+  bodyGradient.addColorStop(1, "rgba(255, 248, 214, 0.85)");
+  ctx.fillStyle = bodyGradient;
+  ctx.fill(body);
+
+  // Corazón blanco en la base.
+  ctx.save();
+  ctx.filter = "blur(7px)";
+  ctx.fillStyle = "rgba(255, 255, 240, 0.9)";
+  ctx.beginPath();
+  ctx.ellipse(width / 2, height * 0.76, width * 0.13, height * 0.15, 0, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.userData.shared = true;
-  fireTexture.cache = texture;
+  flameTexture.cache = texture;
   return texture;
 }
 
@@ -1431,41 +1457,41 @@ export class GlbViewer {
     }
   }
 
-  /** La tarjeta se quema: llamas por los bordes y un fogonazo de luz cálida. */
+  /** La tarjeta se quema: llamas de vela en varios puntos, más luz cálida. */
   _emitFire(size) {
     if (!this.sceneMode || this.reducedMotion) return;
-    if (this._fire.length > 180) return;
+    if (this._fire.length > 40) return;
 
-    const texture = fireTexture();
+    const texture = flameTexture();
     const halfWidth = size.x * 0.5;
     const floorY = (this._float ? this._float.base : 0) - size.y * 0.5;
-    const count = 44;
 
-    for (let i = 0; i < count; i += 1) {
-      const roll = i % 5;
-      let x;
-      let y;
-      if (roll === 0) {
-        // Base de la tarjeta: de donde prende el fuego.
-        x = (Math.random() * 2 - 1) * halfWidth * 0.92;
-        y = floorY + Math.random() * 0.1;
-      } else if (roll === 1 || roll === 2) {
-        // Costados.
-        x = (i % 2 === 0 ? -1 : 1) * halfWidth * (0.86 + Math.random() * 0.16);
-        y = floorY + Math.random() * size.y * 0.85;
-      } else if (roll === 3) {
-        // Borde superior.
-        x = (Math.random() * 2 - 1) * halfWidth * 0.88;
-        y = floorY + size.y * (0.8 + Math.random() * 0.18);
-      } else {
-        // Sobre la cara, como si ardiera el papel.
-        x = (Math.random() * 2 - 1) * halfWidth * 0.62;
-        y = floorY + Math.random() * size.y * 0.7;
-      }
+    // Puntos donde prende: base, costados, cara y borde superior.
+    const spots = [
+      [-0.58, 0.02],
+      [0.02, 0.0],
+      [0.6, 0.03],
+      [-0.95, 0.24],
+      [-0.95, 0.62],
+      [0.95, 0.32],
+      [0.95, 0.68],
+      [-0.4, 0.46],
+      [0.34, 0.38],
+      [-0.62, 0.88],
+      [0.48, 0.9],
+      [-0.14, 0.3],
+      [0.2, 0.62],
+      [-0.24, 0.72],
+    ];
+
+    spots.forEach(([sx, sy], index) => {
+      const x = sx * halfWidth + (Math.random() - 0.5) * halfWidth * 0.14;
+      const baseY = floorY + sy * size.y + (Math.random() - 0.5) * size.y * 0.05;
+      const onFace = Math.abs(sx) < 0.8;
 
       const material = new THREE.SpriteMaterial({
         map: texture,
-        color: new THREE.Color().setHSL(0.055 + Math.random() * 0.05, 0.95, 0.56),
+        color: new THREE.Color().setHSL(0.06 + Math.random() * 0.035, 0.98, 0.6),
         transparent: true,
         opacity: 0,
         depthWrite: false,
@@ -1473,30 +1499,36 @@ export class GlbViewer {
         toneMapped: false,
       });
       const sprite = new THREE.Sprite(material);
-      // Delante de la tarjeta: las llamas deben verse por encima del arte.
-      sprite.position.set(x, y, 0.04 + Math.random() * 0.08);
+      sprite.position.set(x, baseY, onFace ? 0.06 : 0.035 + Math.random() * 0.04);
       this.scene.add(sprite);
 
       this._fire.push({
         sprite,
         age: 0,
-        life: 0.6 + Math.random() * 0.6,
-        vx: (Math.random() - 0.5) * 0.26,
-        vy: 0.28 + Math.random() * 0.55,
-        size0: 0.13 + Math.random() * 0.15,
-        opacity: 0.8 + Math.random() * 0.2,
+        // Unas duran más que otras para que el fuego se apague por partes.
+        life: 1.9 + Math.random() * 1.3 + (index % 3) * 0.15,
+        baseX: x,
+        baseY,
+        sway: 0.01 + Math.random() * 0.02,
+        height: 0.19 + Math.random() * 0.16,
+        opacity: 0.75 + Math.random() * 0.25,
+        seed: Math.random() * TAU,
+        tilt: (Math.random() - 0.5) * 0.12,
       });
-    }
+    });
 
     this._fireFlash = 1;
     this.fireLight.position.set(0, floorY + size.y * 0.45, 0.45);
   }
 
   _updateFire(delta) {
+    this._fireTime = (this._fireTime || 0) + delta;
+    const time = this._fireTime;
+
     if (this.fireLight) {
-      this._fireFlash = Math.max(0, this._fireFlash - delta / 0.85);
-      this.fireLight.intensity =
-        Math.pow(this._fireFlash, 1.5) * 14 * (0.85 + Math.random() * 0.3);
+      this._fireFlash = Math.max(0, this._fireFlash - delta / 2.3);
+      const flicker = 0.82 + Math.sin(time * 11.3) * 0.1 + Math.sin(time * 4.7) * 0.08;
+      this.fireLight.intensity = Math.pow(this._fireFlash, 1.2) * 13 * flicker;
     }
 
     for (let i = this._fire.length - 1; i >= 0; i -= 1) {
@@ -1510,14 +1542,22 @@ export class GlbViewer {
         continue;
       }
 
-      flame.sprite.position.x += flame.vx * delta;
-      flame.sprite.position.y += flame.vy * delta;
-      flame.vx *= 1 - 1.4 * delta;
-      flame.vy *= 1 - 0.5 * delta;
+      // Se enciende, flamea y se consume al final.
+      const ignite = Math.min(1, progress / 0.12);
+      const burnOut = progress > 0.72 ? 1 - (progress - 0.72) / 0.28 : 1;
+      const flicker =
+        0.86 + Math.sin(time * 9.5 + flame.seed) * 0.09 + Math.sin(time * 5.1 + flame.seed * 2) * 0.05;
+      const height = flame.height * ignite * flicker * (1 - progress * 0.25);
+      const sway = Math.sin(time * 2.4 + flame.seed) * flame.sway + flame.tilt * height;
 
-      const scale = flame.size0 * (1.25 - 0.95 * progress);
-      flame.sprite.scale.set(scale, scale * 1.25, 1);
-      flame.sprite.material.opacity = flame.opacity * Math.pow(1 - progress, 0.6);
+      flame.sprite.scale.set(height * 0.46, height, 1);
+      flame.sprite.position.set(
+        flame.baseX + sway,
+        flame.baseY + height * 0.5,
+        flame.sprite.position.z
+      );
+      flame.sprite.material.rotation = Math.sin(time * 3.1 + flame.seed) * 0.06;
+      flame.sprite.material.opacity = flame.opacity * ignite * burnOut * flicker;
     }
   }
 
