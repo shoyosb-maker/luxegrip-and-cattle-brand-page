@@ -1604,7 +1604,6 @@ h1, h2, h3, h4, p, dl, dd, figure { margin: 0; }
   inset: 0;
   z-index: 130;
   pointer-events: none;
-  mix-blend-mode: screen;
 }
 
 /* ============================================================

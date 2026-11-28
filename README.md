@@ -55,6 +55,7 @@ js/catalog.js              GENERADO: colecciones + 458 modelos con foto, precio 
 js/app.js                  Interacciones: filtros, paginación, visor, lightbox
 js/viewer.js               Motor three.js (escena, luces, GLB, presets por colección)
 js/cursor-fire.js          Fuego que deja el cursor al moverse (canvas + partículas)
+js/card-fire.js            Fuego de la transición de la tarjeta (campo de calor + humo)
 tools/build-catalog.py     Pipeline que descarga el catálogo y las fotos desde Shopify
 assets/img/modelos/        64 fotos locales (las primeras 16 de cada colección)
 assets/img/recortes/       Las mismas piezas sin fondo (WebP con transparencia)
@@ -125,7 +126,8 @@ Configuración rápida en `tools/build-catalog.py`: `LOCAL_IMAGES_PER_SECTION`
 | Cuántas tarjetas se muestran por tanda | `PAGE_SIZE` en [js/app.js](js/app.js) |
 | Cuántas muestras aparecen bajo el visor | `SAMPLES_WINDOW` en [js/app.js](js/app.js) |
 | Galería de la sección Visual | bloques `.gallery__item` en [index.html](index.html) |
-| Intensidad del fuego del cursor | constantes de `spawn()` y `life` en [js/cursor-fire.js](js/cursor-fire.js) |
+| Fuego del cursor: colores, calor y humo | `PALETTE`, `simulate()`, `spawnSmoke()` y `spawnSpark()` en [js/cursor-fire.js](js/cursor-fire.js) |
+| Fuego al cambiar de pieza en el visor | `PALETTE` y los emisores de `ignite()` en [js/card-fire.js](js/card-fire.js) |
 
 La galería abre cada imagen en grande; para cambiar una foto basta con el
 `data-photo` (ruta de la imagen) y el `data-title` (pie) de cada bloque.
