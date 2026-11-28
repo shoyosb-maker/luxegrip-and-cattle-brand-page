@@ -169,10 +169,10 @@ caballo vive en `HORSE_HEAD` (coordenadas 0..1), el tamaño del medallón en
 > El perfil del caballo se puede probar antes de renderizar dibujándolo con PIL
 > (polígono de `HORSE_HEAD` sobre fondo claro) para iterar rápido la silueta.
 
-Para que el visor muestre un GLB concreto, añádelo al mapa `GLB_BY_MODEL` de
-[js/app.js](js/app.js) (`"cacha-204": "assets/models/cachas.glb"`). El resto de piezas
-se presentan como tarjeta con su foto recortada. El catálogo generado ya no usa el
-campo `glb` de la colección.
+Para que el visor muestre un GLB, añade el campo `glb` a esa pieza en
+[js/catalog.js](js/catalog.js). Hoy **ninguna pieza lo usa**: todas se presentan como
+tarjeta con su foto recortada. El catálogo generado ya no usa el campo `glb` de la
+colección.
 
 ---
 
@@ -205,11 +205,11 @@ La primera sección es una **escena a pantalla completa**, sin textos ni marcos:
 
 ## Visor GLB
 
-- **Con modelo 3D**: solo la primera cacha (`cacha-204`) usa el GLB de Blender
-  (`assets/models/cachas.glb`) y se puede girar en 360°. El mapa
-  `GLB_BY_MODEL` en `js/app.js` decide qué pieza muestra el modelo; el resto de
-  cachas se presentan como tarjeta. Basta añadir `"id": "ruta.glb"` ahí.
-- **Sin modelo 3D todavía**: el visor muestra la **pieza real recortada**
+- **Con modelo 3D**: hoy el visor no carga ningún GLB; el modelo de Blender
+  (`assets/models/cachas.glb`) sigue en el proyecto listo para cuando se retome. Para
+  mostrarlo basta añadir `glb: "assets/models/cachas.glb"` a esa pieza en
+  `js/catalog.js`.
+- **Modo tarjeta (actual)**: el visor muestra la **pieza real recortada**
   (`assets/img/recortes/<id>.webp`) presentada como una **tarjeta de colección**:
   el contorno es la obra de `assets/img/escena/card-marco.jpg` recortada a la tarjeta,
   con bisel metálico y estrellas de espuela en los laterales; la **ventana** lleva
@@ -229,7 +229,10 @@ La primera sección es una **escena a pantalla completa**, sin textos ni marcos:
   medio ciclo de ~6 s); el reflejo del entablado la acompaña. Al cambiar de pieza
   se levanta una **bocanada de humo negro grande** que se acumula bajo la tarjeta y
   se abre hacia los lados (`_emitSmoke()`: 28 sprites oscuros que crecen hasta ~1,7
-  unidades y se desvanecen en ~2 s).
+  unidades y se desvanecen en ~2 s) y, encima, **la tarjeta se quema**: llamas por los
+  bordes y sobre la cara (`_emitFire()`, 44 sprites aditivos que suben y se consumen en
+  ~1 s) más un **fogonazo de luz cálida** (`fireLight`) que tiñe el entablado de rojo.
+  El fuego se apaga solo; el humo termina de disiparse después.
   Cuando se modele esa colección en Blender, el GLB pasa a mandar automáticamente.
 - Para mostrar un GLB real, añade `glb: "https://…/pieza.glb"` al modelo en
   `js/catalog.js`; el visor lo cargará y reemplazará la foto.

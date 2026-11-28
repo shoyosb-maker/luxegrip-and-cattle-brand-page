@@ -29,10 +29,8 @@ const samplesRail = $("#samplesRail");
 const samplesLabel = $("#samplesLabel");
 const vmenuList = $("#vmenuList");
 
-/* La única cacha modelada en Blender se muestra en 3D; el resto, como tarjeta. */
-const GLB_BY_MODEL = { "cacha-204": "assets/models/cachas.glb" };
-
-const glbFor = (model) => (model && (GLB_BY_MODEL[model.id] || model.glb)) || "";
+/* Ninguna pieza usa modelos 3D todavía: todas se muestran como tarjeta. */
+const glbFor = (model) => (model && model.glb) || "";
 
 const firstWithModel = models.find((model) => glbFor(model));
 let activeId = (firstWithModel || models[0] || {}).id || null;

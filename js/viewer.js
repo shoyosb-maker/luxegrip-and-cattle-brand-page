@@ -684,6 +684,28 @@ function roundedRectShape(width, height, radius) {
   return shape;
 }
 
+/* Llama de la transición: núcleo blanco que se apaga hacia naranja. */
+function fireTexture() {
+  if (fireTexture.cache) return fireTexture.cache;
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  const radius = size / 2;
+  const gradient = ctx.createRadialGradient(radius, radius, 0, radius, radius, radius);
+  gradient.addColorStop(0, "rgba(255, 255, 245, 1)");
+  gradient.addColorStop(0.25, "rgba(255, 226, 150, 0.95)");
+  gradient.addColorStop(0.55, "rgba(255, 148, 40, 0.55)");
+  gradient.addColorStop(1, "rgba(255, 90, 10, 0)");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, size, size);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.userData.shared = true;
+  fireTexture.cache = texture;
+  return texture;
+}
+
 /* Humo de la transición: mancha suave, casi negra. */
 function smokeTexture() {
   if (smokeTexture.cache) return smokeTexture.cache;
@@ -772,6 +794,8 @@ export class GlbViewer {
     this._objectUrl = null;
     this._float = null;
     this._smoke = [];
+    this._fire = [];
+    this._fireFlash = 0;
   }
 
   init() {
@@ -844,6 +868,11 @@ export class GlbViewer {
       fill.intensity = 0.3;
     }
     this.scene.add(fill);
+
+    // Luz del incendio de la tarjeta (apagada hasta que hay transición).
+    this.fireLight = new THREE.PointLight(0xff7a2e, 0, 4, 2);
+    this.fireLight.position.set(0, 0.5, 0.4);
+    this.scene.add(this.fireLight);
 
     this._buildStage();
 
@@ -933,6 +962,7 @@ export class GlbViewer {
       this._updateCameraTween(delta);
       this._updateFloat(delta);
       this._updateSmoke(delta);
+      this._updateFire(delta);
       this.controls.update();
       this.renderer.render(this.scene, this.camera);
     });
@@ -1255,6 +1285,7 @@ export class GlbViewer {
     if (this.photoMode) {
       this._startFloat(object);
       this._emitSmoke(size);
+      this._emitFire(size);
     } else {
       this._float = null;
     }
@@ -1397,6 +1428,96 @@ export class GlbViewer {
       puff.sprite.scale.set(scale, scale, 1);
       puff.sprite.material.opacity =
         puff.opacity * Math.min(1, progress / 0.12) * (1 - Math.pow(progress, 1.9));
+    }
+  }
+
+  /** La tarjeta se quema: llamas por los bordes y un fogonazo de luz cálida. */
+  _emitFire(size) {
+    if (!this.sceneMode || this.reducedMotion) return;
+    if (this._fire.length > 180) return;
+
+    const texture = fireTexture();
+    const halfWidth = size.x * 0.5;
+    const floorY = (this._float ? this._float.base : 0) - size.y * 0.5;
+    const count = 44;
+
+    for (let i = 0; i < count; i += 1) {
+      const roll = i % 5;
+      let x;
+      let y;
+      if (roll === 0) {
+        // Base de la tarjeta: de donde prende el fuego.
+        x = (Math.random() * 2 - 1) * halfWidth * 0.92;
+        y = floorY + Math.random() * 0.1;
+      } else if (roll === 1 || roll === 2) {
+        // Costados.
+        x = (i % 2 === 0 ? -1 : 1) * halfWidth * (0.86 + Math.random() * 0.16);
+        y = floorY + Math.random() * size.y * 0.85;
+      } else if (roll === 3) {
+        // Borde superior.
+        x = (Math.random() * 2 - 1) * halfWidth * 0.88;
+        y = floorY + size.y * (0.8 + Math.random() * 0.18);
+      } else {
+        // Sobre la cara, como si ardiera el papel.
+        x = (Math.random() * 2 - 1) * halfWidth * 0.62;
+        y = floorY + Math.random() * size.y * 0.7;
+      }
+
+      const material = new THREE.SpriteMaterial({
+        map: texture,
+        color: new THREE.Color().setHSL(0.055 + Math.random() * 0.05, 0.95, 0.56),
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        toneMapped: false,
+      });
+      const sprite = new THREE.Sprite(material);
+      // Delante de la tarjeta: las llamas deben verse por encima del arte.
+      sprite.position.set(x, y, 0.04 + Math.random() * 0.08);
+      this.scene.add(sprite);
+
+      this._fire.push({
+        sprite,
+        age: 0,
+        life: 0.6 + Math.random() * 0.6,
+        vx: (Math.random() - 0.5) * 0.26,
+        vy: 0.28 + Math.random() * 0.55,
+        size0: 0.13 + Math.random() * 0.15,
+        opacity: 0.8 + Math.random() * 0.2,
+      });
+    }
+
+    this._fireFlash = 1;
+    this.fireLight.position.set(0, floorY + size.y * 0.45, 0.45);
+  }
+
+  _updateFire(delta) {
+    if (this.fireLight) {
+      this._fireFlash = Math.max(0, this._fireFlash - delta / 0.85);
+      this.fireLight.intensity =
+        Math.pow(this._fireFlash, 1.5) * 14 * (0.85 + Math.random() * 0.3);
+    }
+
+    for (let i = this._fire.length - 1; i >= 0; i -= 1) {
+      const flame = this._fire[i];
+      flame.age += delta;
+      const progress = flame.age / flame.life;
+      if (progress >= 1) {
+        this.scene.remove(flame.sprite);
+        flame.sprite.material.dispose();
+        this._fire.splice(i, 1);
+        continue;
+      }
+
+      flame.sprite.position.x += flame.vx * delta;
+      flame.sprite.position.y += flame.vy * delta;
+      flame.vx *= 1 - 1.4 * delta;
+      flame.vy *= 1 - 0.5 * delta;
+
+      const scale = flame.size0 * (1.25 - 0.95 * progress);
+      flame.sprite.scale.set(scale, scale * 1.25, 1);
+      flame.sprite.material.opacity = flame.opacity * Math.pow(1 - progress, 0.6);
     }
   }
 
