@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LUXE GRIP · Vitrina digital 360°</title>
+  <meta name="description" content="Luxe Grip And Cattle Brand: marcas de ganado, cachas para pistola, hebillas vaqueras y aretes hechos a mano. Vitrina digital con visor 3D, catálogo completo y contacto directo." />
+  <meta name="theme-color" content="#08080a" />
+  <link rel="icon" href="assets/img/logo/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" href="assets/img/logo/favicon-32.png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="assets/img/logo/apple-touch-icon.png" />
+  <link rel="mask-icon" href="assets/img/logo/escudo.png" color="#c9a45c" />
+
+  <link rel="stylesheet" href="css/_fonts.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#expositor">Saltar al expositor</a>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar" id="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="#top" aria-label="Luxe Grip, inicio">
+        <img class="brand__logo" src="assets/img/logo/escudo.png" alt="" width="34" height="38" />
+        <span class="brand__text">
+          <strong>LUXE GRIP</strong>
+          <small>and cattle brand</small>
+        </span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Navegación principal">
+        <a class="nav__link" href="#expositor">Expositor</a>
+        <a class="nav__link" href="#colecciones">Colecciones</a>
+        <a class="nav__link" href="#modelos">Modelos</a>
+        <a class="nav__link" href="#visual">Visual</a>
+        <a class="nav__link" href="#publicidad">Publicidad</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <a class="btn btn--ghost btn--sm shop-link" href="#tienda" target="_blank" rel="noopener">
+          Ver tienda
+          <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <button class="navtoggle" id="navToggle" aria-expanded="false" aria-controls="nav" aria-label="Abrir menú">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ================= 01 · EXPOSITOR (escena) ================= -->
+    <section class="hero" id="expositor" aria-labelledby="heroTitle">
+      <div class="hero__scene" aria-hidden="true">
+        <img class="hero__bg" src="assets/img/escena/entablado.jpg" alt="" fetchpriority="high" decoding="async" />
+        <span class="hero__vignette"></span>
+      </div>
+
+      <h1 class="sr-only" id="heroTitle">Expositor LUXE GRIP: piezas en 360°</h1>
+
+      <div class="vitrina" id="vitrina">
+        <div class="stage" id="stage" data-state="loading">
+          <canvas id="glbCanvas" class="stage__canvas" aria-label="Modelo 3D interactivo" role="img"></canvas>
+
+          <div class="stage__loader" id="stageLoader">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="stage__loaderText" id="loaderText">Preparando la vitrina…</span>
+            <span class="stage__bar"><i id="loaderBar"></i></span>
+          </div>
+
+          <div class="stage__alert" id="stageAlert" hidden>
+            <strong>No se pudo cargar el modelo</strong>
+            <span id="stageAlertText"></span>
+          </div>
+
+          <div class="stage__fallback" id="stageFallback" hidden>
+            <strong>Tu navegador no soporta WebGL</strong>
+            <span>Activa la aceleración por hardware para ver la pieza en 3D.</span>
+          </div>
+
+          <div class="stage__drop" id="stageDrop" aria-hidden="true">
+            <span>Suelta el archivo <b>.glb</b></span>
+          </div>
+
+          <div class="stage__controls" role="group" aria-label="Controles del visor">
+            <button class="stage__btn" id="btnPrev" type="button" aria-label="Pieza anterior">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="stage__btn" id="btn360" type="button" aria-pressed="true" aria-label="Rotación automática 360°" title="Rotación automática 360°">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                <ellipse cx="12" cy="12" rx="9" ry="4.2" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                <path d="M12 2.5v19" stroke="currentColor" stroke-width="1.1" opacity=".55"/>
+                <path d="M17.6 6.4 20 9l-3.2 1.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button class="stage__btn" id="btnReset" type="button" aria-label="Reencuadrar vista" title="Reencuadrar vista">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                <path d="M4 10a8 8 0 1 1 2.3 7.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M4 4.6V10h5.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button class="stage__btn" id="btnNext" type="button" aria-label="Pieza siguiente">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="vmenu" id="vmenu" aria-label="Cambiar de colección en el visor">
+        <p class="vmenu__title">Colecciones</p>
+        <ul class="vmenu__list" id="vmenuList"></ul>
+      </nav>
+
+      <div class="samples" id="samples" role="group" aria-label="Muestras de la misma colección">
+        <p class="samples__label" id="samplesLabel">Muestras</p>
+        <div class="samples__rail" id="samplesRail"></div>
+      </div>
+
+      <a class="hero__next" href="#colecciones" aria-label="Bajar a las colecciones">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M6 9.5 12 15.5 18 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </section>
+
+    <!-- ================= 02 · COLECCIONES ================= -->
+    <section class="section" id="colecciones" aria-labelledby="collectionsTitle">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="eyebrow reveal"><span class="eyebrow__num">02</span> Colecciones · Shop by collection</p>
+          <h2 class="section__title reveal" id="collectionsTitle" style="--d:.06s">Cinco oficios, <em>una marca</em></h2>
+          <p class="section__lead reveal" style="--d:.12s">
+            Todo lo que sale del taller, ordenado en cinco familias. Entra a cada colección
+            para ver las piezas disponibles o cotizar la tuya.
+          </p>
+        </header>
+
+        <div class="collections" id="collections"></div>
+      </div>
+    </section>
+
+    <!-- ================= 03 · MODELOS ================= -->
+    <section class="section" id="modelos" aria-labelledby="modelsTitle">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="eyebrow reveal"><span class="eyebrow__num">03</span> Catálogo</p>
+          <h2 class="section__title reveal" id="modelsTitle" style="--d:.06s">Todos los <em>modelos</em></h2>
+          <p class="section__lead reveal" style="--d:.12s">
+            <span id="modelsCount">458</span> piezas publicadas. Filtra por colección, míralas en el
+            visor 360° o abre su ficha en la tienda para comprar.
+          </p>
+        </header>
+
+        <div class="filters reveal" id="filters" role="group" aria-label="Filtrar por colección"></div>
+
+        <div class="models" id="modelGrid"></div>
+
+        <div class="models__more">
+          <p class="models__status" id="modelsStatus" aria-live="polite"></p>
+          <button class="btn btn--ghost" id="btnMore" type="button">Mostrar más modelos</button>
+        </div>
+
+        <p class="models__note reveal">
+          Fotos y precios tomados de la tienda oficial.
+          <a class="shop-link" href="#tienda" target="_blank" rel="noopener">Ver el catálogo completo en Shopify →</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= 04 · VISUAL ================= -->
+    <section class="section section--visual" id="visual" aria-labelledby="visualTitle">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="eyebrow reveal"><span class="eyebrow__num">04</span> Estudio visual</p>
+          <h2 class="section__title reveal" id="visualTitle" style="--d:.06s">El taller, <em>en imágenes</em></h2>
+          <p class="section__lead reveal" style="--d:.12s">
+            Fotografía de producto: el detalle del grabado, la veta de la madera y el brillo
+            del metal antes de llegar a tus manos. Toca cualquier imagen para verla en grande.
+          </p>
+        </header>
+
+        <div class="gallery" id="gallery">
+          <button class="gallery__item gallery__item--wide reveal" type="button" style="--d:.04s"
+            data-photo="assets/img/colecciones/cachas.jpg" data-title="Cachas grabadas a mano">
+            <img src="assets/img/colecciones/cachas.jpg" alt="Par de cachas grabadas a mano con monedas incrustadas" loading="lazy" decoding="async" />
+            <span class="gallery__cap"><span class="gallery__kicker">Grabado</span><span class="gallery__name">Cachas con moneda incrustada</span></span>
+          </button>
+          <button class="gallery__item gallery__item--wide reveal" type="button" style="--d:.08s"
+            data-photo="assets/img/colecciones/marcas.jpg" data-title="Marcas de ganado forjadas">
+            <img src="assets/img/colecciones/marcas.jpg" alt="Marca de ganado forjada en acero" loading="lazy" decoding="async" />
+            <span class="gallery__cap"><span class="gallery__kicker">Forja</span><span class="gallery__name">Hierro forjado a mano</span></span>
+          </button>
+          <button class="gallery__item reveal" type="button" style="--d:.12s"
+            data-photo="assets/img/colecciones/hebillas.jpg" data-title="Hebillas labradas">
+            <img src="assets/img/colecciones/hebillas.jpg" alt="Hebilla vaquera labrada en metal dorado" loading="lazy" decoding="async" />
+            <span class="gallery__cap"><span class="gallery__kicker">Metal</span><span class="gallery__name">Hebillas labradas</span></span>
+          </button>
+          <button class="gallery__item reveal" type="button" style="--d:.16s"
+            data-photo="assets/img/marca/chaquetas1.jpg" data-title="Chaquetas grabadas">
+            <img src="assets/img/marca/chaquetas1.jpg" alt="Chaquetas de piel grabadas a mano" loading="lazy" decoding="async" />
+            <span class="gallery__cap"><span class="gallery__kicker">Piel</span><span class="gallery__name">Chaquetas grabadas</span></span>
+          </button>
+          <button class="gallery__item reveal" type="button" style="--d:.2s"
+            data-photo="assets/img/modelos/marca-79.jpg" data-title="Marca JR en piel">
+            <img src="assets/img/modelos/marca-79.jpg" alt="Marca de ganado JR aplicada sobre piel" loading="lazy" decoding="async" />
+            <span class="gallery__cap"><span class="gallery__kicker">Catálogo</span><span class="gallery__name">Marca JR en piel</span></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 05 · PUBLICIDAD ================= -->
+    <section class="section" id="publicidad" aria-labelledby="adsTitle">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="eyebrow reveal"><span class="eyebrow__num">05</span> Publicidad · Contacto</p>
+          <h2 class="section__title reveal" id="adsTitle" style="--d:.06s">Encarga <em>lo tuyo</em></h2>
+          <p class="section__lead reveal" style="--d:.12s">
+            Todo se hace a la medida. Escríbenos por WhatsApp y un asesor te ayuda a
+            diseñar exactamente lo que quieres, sin compromiso.
+          </p>
+        </header>
+
+        <div class="campaigns">
+          <article class="camp reveal">
+            <div class="camp__art"><img src="assets/img/colecciones/cachas.jpg" alt="Cachas para pistola" loading="lazy" /></div>
+            <div class="camp__body">
+              <p class="camp__kicker">Colección · Cachas</p>
+              <h3 class="camp__title">Docenas de modelos para tu arma</h3>
+              <p class="camp__text">1911, Beretta, Browning, Taurus y revólver. Oro, plata e incrustaciones de color.</p>
+              <a class="camp__link" data-collection="cachas" href="#" target="_blank" rel="noopener">Ver cachas →</a>
+            </div>
+          </article>
+          <article class="camp reveal" style="--d:.06s">
+            <div class="camp__art"><img src="assets/img/colecciones/marcas.jpg" alt="Marcas de ganado" loading="lazy" /></div>
+            <div class="camp__body">
+              <p class="camp__kicker">Colección · Marcas</p>
+              <h3 class="camp__title">Tu marca, forjada en acero</h3>
+              <p class="camp__text">Diseño personalizado y producción en serie para tu rancho o asociación.</p>
+              <a class="camp__link" data-collection="marcas" href="#" target="_blank" rel="noopener">Ver marcas →</a>
+            </div>
+          </article>
+          <article class="camp reveal" style="--d:.12s">
+            <div class="camp__art"><img src="assets/img/colecciones/hebillas.jpg" alt="Hebillas vaqueras" loading="lazy" /></div>
+            <div class="camp__body">
+              <p class="camp__kicker">Colección · Hebillas</p>
+              <h3 class="camp__title">El detalle que cierra el look</h3>
+              <p class="camp__text">Hebillas vaqueras de exhibición, grabadas a mano pieza por pieza.</p>
+              <a class="camp__link" data-collection="hebillas" href="#" target="_blank" rel="noopener">Ver hebillas →</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="marquee" aria-hidden="true">
+          <div class="marquee__track">
+            <span>Marcas de ganado</span><i>◆</i><span>Cachas para pistola</span><i>◆</i><span>Hebillas vaqueras</span><i>◆</i><span>Marcas equinas</span><i>◆</i><span>Aretes</span><i>◆</i>
+            <span>Marcas de ganado</span><i>◆</i><span>Cachas para pistola</span><i>◆</i><span>Hebillas vaqueras</span><i>◆</i><span>Marcas equinas</span><i>◆</i><span>Aretes</span><i>◆</i>
+          </div>
+        </div>
+
+        <div class="contacto reveal">
+          <div>
+            <p class="eyebrow">Cotización directa</p>
+            <h3 class="contacto__title">¿Tienes algo en mente? <em>Háblanos.</em></h3>
+            <p class="contacto__text">Diseñamos marcas de ganado, cachas, chaquetas, aretes y más. Un asesor te responde por WhatsApp.</p>
+          </div>
+          <a class="btn btn--gold whatsapp-link" href="#" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        </div>
+
+        <div class="newsletter reveal">
+          <div>
+            <p class="eyebrow">Lista privada</p>
+            <h3 class="newsletter__title">Recibe los nuevos modelos antes del lanzamiento.</h3>
+          </div>
+          <form class="newsletter__form" id="newsletterForm" novalidate>
+            <label class="sr-only" for="newsletterEmail">Correo electrónico</label>
+            <input id="newsletterEmail" type="email" name="email" placeholder="tu@correo.com" autocomplete="email" required />
+            <button class="btn btn--gold" type="submit">Suscribirme</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="tienda">
+    <div class="wrap footer__grid">
+      <div class="footer__brand">
+        <img src="assets/img/logo/escudo.png" alt="" width="52" height="58" />
+        <p class="footer__name">LUXE GRIP</p>
+        <p class="footer__claim">And Cattle Brand.<br />Marcas, cachas, hebillas y aretes hechos a mano.</p>
+      </div>
+      <nav class="footer__col" aria-label="Secciones">
+        <h4>Explorar</h4>
+        <a href="#expositor">Expositor</a>
+        <a href="#colecciones">Colecciones</a>
+        <a href="#modelos">Modelos</a>
+        <a href="#visual">Visual</a>
+        <a href="#publicidad">Publicidad</a>
+      </nav>
+      <nav class="footer__col" aria-label="Contacto">
+        <h4>Contacto</h4>
+        <a class="whatsapp-link" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="shop-link" href="#tienda" target="_blank" rel="noopener">Tienda en línea</a>
+        <a href="https://www.facebook.com/people/Luxe-Grip-And-Cattle-Brand/61575313934652/" target="_blank" rel="noopener">Facebook</a>
+      </nav>
+    </div>
+    <div class="wrap footer__bottom">
+      <span>© <span id="year">2026</span> Luxe Grip And Cattle Brand. Todos los derechos reservados.</span>
+      <span>Vitrina digital · three.js · Modelos GLB</span>
+    </div>
+    <div class="wrap footer__credits">
+      <span>Base 3D de las cachas: «1911 Pistol» de <a href="https://sketchfab.com/Hxnterr" target="_blank" rel="noopener">Hxnterr</a>, licencia <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Adaptado y ampliado.</span>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Reproductor" hidden>
+    <button class="lightbox__close" id="lightboxClose" type="button" aria-label="Cerrar reproductor">✕</button>
+    <div class="lightbox__frame" id="lightboxFrame"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p style="padding:24px;text-align:center">Activa JavaScript para ver el visor GLB interactivo.</p>
+  </noscript>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
